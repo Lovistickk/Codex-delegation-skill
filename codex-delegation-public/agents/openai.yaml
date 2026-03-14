@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Delegation Public"
+  short_description: "Controller workflow for Codex delegation"
+  default_prompt: "Use $codex-delegation-public to delegate a scoped task to a Codex worker and verify the result."
