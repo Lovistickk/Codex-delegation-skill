@@ -18,6 +18,55 @@ This skill is a controller protocol for:
 - waiting for completion
 - verifying the result externally
 
+## Delegation Mechanism
+
+This skill assumes the controlling agent has access to Codex CLI and can invoke worker sessions through terminal commands.
+
+Concrete delegation commands:
+
+- Fresh worker session:
+  - `codex exec -m <model> --json -C <repo_or_target_dir> --dangerously-bypass-approvals-and-sandbox "<prompt>"`
+- Resumed worker session:
+  - `codex exec resume -m <model> --json --dangerously-bypass-approvals-and-sandbox <thread_id> "<follow_up_prompt>"`
+
+Useful flags:
+- `-m <model>`: force a specific worker model
+- `--json`: emit machine-readable events, including the worker thread id
+- `-C <dir>`: set the worker root directory for fresh sessions
+- `--dangerously-bypass-approvals-and-sandbox`: let the worker run without interactive approval prompts in an already controlled environment
+
+Important behavior:
+- `codex exec` starts a new worker session
+- `codex exec resume` continues an existing worker session
+- `codex exec resume` does not take `-C`; use the controller shell working directory appropriately
+
+If the environment uses the npm-installed Codex wrapper on Windows, the effective command may be:
+- `& "$env:APPDATA\\npm\\codex.cmd" exec ...`
+- `& "$env:APPDATA\\npm\\codex.cmd" exec resume ...`
+
+## Required Environment Assumptions
+
+Before using this skill, the controlling agent should verify:
+- Codex CLI is installed and callable
+- the CLI is authenticated
+- a trivial `codex exec` run works
+- `codex exec resume --help` works if follow-ups are needed
+
+If model choice matters, either:
+- pass `-m <model>` explicitly on every delegation, or
+- ensure the CLI config already points to the intended default model
+
+## What Future Agents Should Remember
+
+This skill is not just policy. It is a reminder that the controlling agent can delegate through Codex CLI right now.
+
+When a user asks to delegate, the controller can:
+- start a new worker with `codex exec`
+- resume an old worker with `codex exec resume`
+- wait for completion
+- inspect the JSON/thread id output
+- verify the produced artifact afterward
+
 ## Session Strategy
 
 - New task: use a fresh worker session.
